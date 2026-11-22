@@ -1,143 +1,135 @@
 ﻿// =========================================================
-// Day5:enum class
+// Day6:struct(構造体)
 //
-// 制作者:h		日付：11/19
+// 制作者:h		日付：11/22
 // =========================================================
-#include <array>
-#include <cstdint>
+#include <cstddef>
 #include <iostream>
+#include <array>
+
+enum class EnemyKind {
+    Slime,
+    Bat,
+};
+
+struct Enemy {
+    EnemyKind kind;
+    int hp;
+    int attack;
+};
+
+// struct を値で受け取る（コピーが渡される）
+void printEnemy(Enemy enemy) {
+    std::cout << "kind=" << static_cast<int>(enemy.kind)
+        << " hp=" << enemy.hp
+        << " attack=" << enemy.attack << '\n';
+}
+
+// 受け取ったコピーを書き換えても、呼び出し側には影響しない
+void damage(Enemy enemy, int amount) {
+    enemy.hp = enemy.hp - amount;
+    std::cout << "function inside: hp=" << enemy.hp << '\n';
+}
 
 // =========================================================
 // 1
 // =========================================================
 
-enum class SceneId : std::uint8_t
+struct Vector2
 {
-    Title,
-    Stage,
-    Result,
-    GameOver,
+    float x;
+    float y;
 };
 
-void printSceneName(SceneId scene)
+Vector2 add(Vector2 a, Vector2 b)
 {
-    switch (scene)
-    {
-    case SceneId::Title:    std::cout << "Title";    break;
-    case SceneId::Stage:    std::cout << "Stage";    break;
-    case SceneId::Result:   std::cout << "Result";   break;
-    case SceneId::GameOver: std::cout << "GameOver"; break;
-    }
-    std::cout << '\n';
+    return Vector2{ a.x + b.x, a.y + b.y };
 }
 
 // =========================================================
 // 2
 // =========================================================
 
-// 下地型あり（uint8_t：0〜255 を表現できる）
-enum class A : std::uint8_t { X = 0, Y = 1 };
-
-// 下地型なし（列挙子は 0 と 1 だけ）
-enum B { BX = 0, BY = 1 };
+struct Unit
+{
+    int hp;
+    double speed;
+    char team;
+};
 
 // =========================================================
 // 3
 // =========================================================
 
-enum class DamageType : std::uint8_t
-{
-    Slash,
-    Pierce,
-    Fire,
-    Ice,
-    Count,  // 属性の数。実際の属性ではない
+enum class ItemKind {
+    Potion,
+    Ether,
+    Bomb,
+    Key,
 };
 
-const std::size_t damageTypeCount = static_cast<std::size_t>(DamageType::Count);
-
-// 属性ごとの耐性値（DamageType の並び順と一致させる）
-const std::array<int, damageTypeCount> resistanceTable =
-{
-    10,  // Slash
-    5,   // Pierce
-    0,   // Fire
-    50,  // Ice
+struct Item {
+    ItemKind kind;
+    int count;   // 個数
+    int price;   // 1個あたりの値段
 };
 
-std::size_t toIndex(DamageType type)
-{
-    return static_cast<std::size_t>(type);
+const int kItemCount = 4;
+
+int totalPrice(std::array<Item, kItemCount> items) {
+    int total = 0;
+    for (int i = 0; i < kItemCount; ++i) {
+        total = total + items[i].count * items[i].price;
+    }
+    return total;
 }
 
-int calculateFinalDamage(int baseDamage, DamageType type)
-{
-    const int damage = baseDamage - resistanceTable[toIndex(type)];
-    if (damage < 0)
-    {
-        return 0;
-    }
-    return damage;
-}
+int main() {
+    Enemy slime{ EnemyKind::Slime, 20, 3 };
+    Enemy bat{ EnemyKind::Bat, 12, 5 };
 
-void printDamageTypeName(DamageType type)
-{
-    switch (type)
-    {
-    case DamageType::Slash:  std::cout << "Slash";  break;
-    case DamageType::Pierce: std::cout << "Pierce"; break;
-    case DamageType::Fire:   std::cout << "Fire";   break;
-    case DamageType::Ice:    std::cout << "Ice";    break;
-        // Count は番兵なので表示しない。
-        // default にせず case で書くことで、属性を追加したときの書き忘れをコンパイラが警告できる。
-    case DamageType::Count:  break;
-    }
-}
+    printEnemy(slime);
+    printEnemy(bat);
 
-int main()
-{
-    std::cout << static_cast<int>(SceneId::Title) << '\n';
-    std::cout << static_cast<int>(SceneId::Stage) << '\n';
-    std::cout << static_cast<int>(SceneId::Result) << '\n';
-    std::cout << static_cast<int>(SceneId::GameOver) << '\n';
+    damage(slime, 8);
+    std::cout << "after call:      hp=" << slime.hp << '\n';
 
-    printSceneName(SceneId::Title);
-    printSceneName(SceneId::Stage);
-    printSceneName(SceneId::Result);
-    printSceneName(SceneId::GameOver);
+    slime.hp = slime.hp - 8;
+    std::cout << "direct rewrite:  hp=" << slime.hp << '\n';
+
+    std::cout << "sizeof(Enemy)=" << sizeof(Enemy) << '\n';
 
     // =========================================================
-    std::cout << "======\n";
+    std::cout << "=1=\n";
     // =========================================================
 
-    const int outOfRangeValue = 300;
+    Vector2 position{ 10.0f, 7.0f };
+    Vector2 velocity{ 4.0f, 6.0f };
+    Vector2 next = add(position, velocity);
 
-    // 定義済み動作：300 はまず uint8_t へ変換され 44 になる（256 を超えた分が切り捨てられる）。
-    // 列挙子にない値だが、結果は規格で決まっている。
-    const A fixedEnum = static_cast<A>(outOfRangeValue);
-
-    // 未定義動作：B は下地型を書いていないので、
-    // 列挙子 0〜1 を表すのに必要な範囲を超える値へのキャストは規格が結果を決めていない。
-    // 300 と表示されても「この環境ではたまたまそうなった」だけ。
-    const B unfixedEnum = static_cast<B>(outOfRangeValue);
-
-    std::cout << "A : " << static_cast<int>(fixedEnum) << '\n';
-    std::cout << "B : " << static_cast<int>(unfixedEnum) << '\n';
-    std::cout << "sizeof(A) = " << sizeof(A) << '\n';
-    std::cout << "sizeof(B) = " << sizeof(B) << '\n';
+    std::cout << next.x << " " << next.y << "\n";
 
     // =========================================================
-    std::cout << "======\n";
+    std::cout << "=2=\n";
     // =========================================================
 
-    const int baseDamage = 30;
+    std::cout << "sizeof(Unit) = " << sizeof(Unit) << '\n';
+    std::cout << "team  " << offsetof(Unit, team) << '\n';
+    std::cout << "hp    " << offsetof(Unit, hp) << '\n';
+    std::cout << "speed " << offsetof(Unit, speed) << '\n';
 
-    for (std::size_t i = 0; i < damageTypeCount; ++i)
-    {
-        const DamageType type = static_cast<DamageType>(i);
-        printDamageTypeName(type);
-        std::cout << " : " << calculateFinalDamage(baseDamage, type) << '\n';
-    }
+    // =========================================================
+    std::cout << "=3=\n";
+    // =========================================================
+
+    std::array<Item, kItemCount> inventory{
+    Item{ItemKind::Potion, 3, 50},
+    Item{ItemKind::Ether,  1, 200},
+    Item{ItemKind::Bomb,   5, 30},
+    Item{ItemKind::Key,    1, 0},
+    };
+
+    std::cout << "total = " << totalPrice(inventory) << '\n';
 
     return 0;
 }
