@@ -1,135 +1,76 @@
 ﻿// =========================================================
-// Day6:struct(構造体)
+// Day7:第1週の復習（型・static_cast・値渡し・std::array・enum class・struct）
 //
-// 制作者:h		日付：11/22
+// 制作者:h		日付：11/23
 // =========================================================
-#include <cstddef>
-#include <iostream>
 #include <array>
+#include <iostream>
 
-enum class EnemyKind {
-    Slime,
-    Bat,
-};
+const int enemyCount = 4;
 
-struct Enemy {
-    EnemyKind kind;
-    int hp;
-    int attack;
-};
-
-// struct を値で受け取る（コピーが渡される）
-void printEnemy(Enemy enemy) {
-    std::cout << "kind=" << static_cast<int>(enemy.kind)
-        << " hp=" << enemy.hp
-        << " attack=" << enemy.attack << '\n';
-}
-
-// 受け取ったコピーを書き換えても、呼び出し側には影響しない
-void damage(Enemy enemy, int amount) {
-    enemy.hp = enemy.hp - amount;
-    std::cout << "function inside: hp=" << enemy.hp << '\n';
-}
-
-// =========================================================
-// 1
-// =========================================================
-
-struct Vector2
+enum class ElementType
 {
-    float x;
-    float y;
+	Fire,
+	Water,
+	Wind,
 };
 
-Vector2 add(Vector2 a, Vector2 b)
+struct Enemy
 {
-    return Vector2{ a.x + b.x, a.y + b.y };
+	char rank;
+	int hp;
+	int attack;
+	ElementType element;
+};
+
+int totalHp(std::array<Enemy, enemyCount> enemies)
+{
+	int hpSum = 0;
+	for (int i = 0; i < enemyCount; i++)
+	{
+		hpSum = hpSum + enemies[i].hp;
+	}
+	return hpSum;
 }
 
-// =========================================================
-// 2
-// =========================================================
-
-struct Unit
+double averageAttack(std::array<Enemy, enemyCount> enemies)
 {
-    int hp;
-    double speed;
-    char team;
-};
-
-// =========================================================
-// 3
-// =========================================================
-
-enum class ItemKind {
-    Potion,
-    Ether,
-    Bomb,
-    Key,
-};
-
-struct Item {
-    ItemKind kind;
-    int count;   // 個数
-    int price;   // 1個あたりの値段
-};
-
-const int kItemCount = 4;
-
-int totalPrice(std::array<Item, kItemCount> items) {
-    int total = 0;
-    for (int i = 0; i < kItemCount; ++i) {
-        total = total + items[i].count * items[i].price;
-    }
-    return total;
+	double attackSum = 0;
+	for (int i = 0; i < enemyCount; i++)
+	{
+		attackSum = attackSum + enemies[i].attack;
+	}
+	return attackSum / enemyCount;
 }
 
-int main() {
-    Enemy slime{ EnemyKind::Slime, 20, 3 };
-    Enemy bat{ EnemyKind::Bat, 12, 5 };
+int countByElement(std::array<Enemy, enemyCount> enemies, ElementType target)
+{
+	int elementCount = 0;
+	for (int i = 0; i < enemyCount; i++)
+	{
+		if (enemies[i].element == target)
+		{
+			elementCount++;
+		}
+	}
+	return elementCount;
+}
 
-    printEnemy(slime);
-    printEnemy(bat);
+int main()
+{
+	
+	const std::array<Enemy, enemyCount> enemies{ {
+	{'A', 100, 10, ElementType::Fire},
+	{'B',  80, 15, ElementType::Water},
+	{'C', 120,  8, ElementType::Wind},
+	{'D',  60, 20, ElementType::Water},
+	} };
+	
+	const int hpSum = totalHp(enemies);
+	std::cout << "total HP      : " << hpSum << '\n';
+	std::cout << "average attack: " << averageAttack(enemies) << '\n';
+	std::cout << "water enemies : " << countByElement(enemies, ElementType::Water) << '\n';
+	std::cout << "sizeof(Enemy) : " << sizeof(Enemy) << '\n';
 
-    damage(slime, 8);
-    std::cout << "after call:      hp=" << slime.hp << '\n';
-
-    slime.hp = slime.hp - 8;
-    std::cout << "direct rewrite:  hp=" << slime.hp << '\n';
-
-    std::cout << "sizeof(Enemy)=" << sizeof(Enemy) << '\n';
-
-    // =========================================================
-    std::cout << "=1=\n";
-    // =========================================================
-
-    Vector2 position{ 10.0f, 7.0f };
-    Vector2 velocity{ 4.0f, 6.0f };
-    Vector2 next = add(position, velocity);
-
-    std::cout << next.x << " " << next.y << "\n";
-
-    // =========================================================
-    std::cout << "=2=\n";
-    // =========================================================
-
-    std::cout << "sizeof(Unit) = " << sizeof(Unit) << '\n';
-    std::cout << "team  " << offsetof(Unit, team) << '\n';
-    std::cout << "hp    " << offsetof(Unit, hp) << '\n';
-    std::cout << "speed " << offsetof(Unit, speed) << '\n';
-
-    // =========================================================
-    std::cout << "=3=\n";
-    // =========================================================
-
-    std::array<Item, kItemCount> inventory{
-    Item{ItemKind::Potion, 3, 50},
-    Item{ItemKind::Ether,  1, 200},
-    Item{ItemKind::Bomb,   5, 30},
-    Item{ItemKind::Key,    1, 0},
-    };
-
-    std::cout << "total = " << totalPrice(inventory) << '\n';
-
-    return 0;
+	return 0;
 }
