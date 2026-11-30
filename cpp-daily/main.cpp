@@ -1,90 +1,138 @@
-﻿#include <array>
-#include <iostream>
+﻿#include <iostream>
+#include <array>
 #include <cstddef>
 
 // =========================================================
-// Day8:参照
+// Day9:参照渡し
 //
-// 制作者:h		日付：11/30
+// 制作者:h		日付：12/01
 // =========================================================
 
-struct Enemy
-{
-    int hp;
-    int attack;
-};
+//struct Enemy {
+//    int hp;
+//    int attack;
+//};
+//
+//// 中身を書き換えるので参照で受け取る
+//void applyDamage(Enemy& target, int damage) {
+//    target.hp -= damage;
+//    if (target.hp < 0) {
+//        target.hp = 0;
+//    }
+//}
+//
+//// 読むだけなので値で受け取る（Day 10のconst参照でさらに良くなる）
+//bool isDefeated(Enemy enemy) {
+//    return enemy.hp == 0;
+//}
+//
+//// 両方を書き換えるので両方とも参照
+//void swapAttack(Enemy& left, Enemy& right) {
+//    int keep = left.attack;
+//    left.attack = right.attack;
+//    right.attack = keep;
+//}
+//
+//int main() {
+//    int playerDamage = 70;
+//
+//    Enemy slime{ 100, 8 };
+//    Enemy golem{ 300, 25 };
+//
+//    applyDamage(slime, playerDamage);
+//    std::cout << "slime hp = " << slime.hp
+//        << ", defeated = " << isDefeated(slime) << '\n';
+//
+//    applyDamage(slime, playerDamage);
+//    std::cout << "slime hp = " << slime.hp
+//        << ", defeated = " << isDefeated(slime) << '\n';
+//
+//    swapAttack(slime, golem);
+//    std::cout << "slime attack = " << slime.attack << '\n';
+//    std::cout << "golem attack = " << golem.attack << '\n';
+//}
 
 struct Player
 {
-    int hp;
-    int mp;
+	int hp;
+	int mp;
 };
+
+// =========================================================
+// 1
+// =========================================================
+
+void healPlayer(Player& target, int amount)
+{
+	int maxHp = 100;
+	target.hp += amount;
+
+	if (target.hp > maxHp)
+	{
+		target.hp = maxHp;
+	}
+}
+
+void consumeMp(Player& target, int cost)
+{
+	target.mp -= cost;
+}
+
+// =========================================================
+// 2
+// =========================================================
+
+void transferHp(Player& from, Player& to, int amount)
+{
+	from.hp -= amount;
+	to.hp += amount;
+}
+
+// =========================================================
+// 3
+// =========================================================
+
+void damageAll(std::array<Player, 3>& members, int damage)
+{
+	for (std::size_t i = 0; i < members.size(); i++)
+	{
+		members[i].hp -= damage;
+	}
+}
 
 int main()
 {
-    //int playerHp = 100;
-    //int& playerHpRef = playerHp;   // playerHp の別名
+	// =========================================================
+	std::cout << "=1=\n";
+	// =========================================================
 
-    //playerHpRef = 80;              // 別名ごしに書き換える
-    //std::cout << "playerHp    = " << playerHp << '\n';
-    //std::cout << "playerHpRef = " << playerHpRef << '\n';
+	Player player = { 60, 10 };
+	int cost = 5;
+	int healAmount = 50;
 
-    //playerHp -= 30;                // 本体を書き換える
-    //std::cout << "playerHp    = " << playerHp << '\n';
-    //std::cout << "playerHpRef = " << playerHpRef << '\n';
+	healPlayer(player, healAmount);
+	std::cout << "hp = " << player.hp << "\n";
+	consumeMp(player, cost);
+	std::cout << "mp = " << player.mp << "\n";
 
-    //Enemy slime = { 30, 5 };
-    //int& slimeHp = slime.hp;       // メンバへの別名
-    //slimeHp -= 12;
-    //std::cout << "slime.hp    = " << slime.hp << '\n';
+	// =========================================================
+	std::cout << "=2=\n";
+	// =========================================================
 
-    //std::array<int, 3> enemyHps = { 30, 40, 50 };
-    //int& secondHp = enemyHps[1];   // 要素への別名
-    //secondHp = 0;
-    //std::cout << "enemyHps[1] = " << enemyHps[1] << '\n';
+	transferHp(player, player, 10);
+	std::cout << player.hp << "\n";
 
-    //std::cout << "sizeof(int)         = " << sizeof(int) << '\n';
-    //std::cout << "sizeof(playerHpRef) = " << sizeof(playerHpRef) << '\n';
+	// =========================================================
+	std::cout << "=3=\n";
+	// =========================================================
 
-    // =========================================================
-    std::cout << "=1=\n";
-    // =========================================================
+	std::array<Player, 3> party{ Player{100,10}, Player{80,5}, Player{60, 0} };
 
-    Player player = { 30, 5 };
-    int& currentMp = player.mp;
-    int heal = 20;
-    currentMp += heal;
-    std::cout << player.mp << "\n";
+	damageAll(party, 15);
+	for (std::size_t i = 0; i < party.size(); i++)
+	{
+		std::cout << "hp = " << party[i].hp << "\n";
+	}
 
-    // =========================================================
-    std::cout << "=2=\n";
-    // =========================================================
-
-    int a = 10;
-    int b = 1;
-    int& r = a;
-    r = b;
-
-    std::cout << a << " " << b << " " << r << "\n";
-
-    // =========================================================
-    std::cout << "=3=\n";
-    // =========================================================
-    std::array<Enemy, 3> enemies = { { {40, 5}, {20, 8}, {30, 12} } };
-    std::size_t weakestIndex = 0;
-
-    for (std::size_t i = 1; i < enemies.size(); ++i)
-    {
-        if (enemies[i].hp < enemies[weakestIndex].hp)
-        {
-            weakestIndex = i;
-        }
-    }
-    Enemy& weakest = enemies[weakestIndex];
-    const int damage = 10;
-    weakest.hp -= damage;
-
-    std::cout << enemies[weakestIndex].hp << "\n";
-
-    return 0;
+	return 0;
 }
