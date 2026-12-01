@@ -1,60 +1,51 @@
 #include <iostream>
-#include <array>
-#include <cstddef>
 
 // =========================================================
-// Day10:const参照
+// Day11:ポインタの基本
 //
-// 制作者:h		日付：12/01
+// 制作者:h		日付：12/02
 // =========================================================
 
-struct Weapon
+struct Enemy
 {
-	int power;
-	int durability;
+    int hp;
+    int attack;
 };
 
-struct EnemyStatus {
-	int hp;
-	int attack;
-};
-
-void printStatus(const Weapon& weapon)
+Enemy* selectWeakerEnemy(Enemy* first, Enemy* second)
 {
-	std::cout << "力 = " << weapon.power << " " << "耐久 = " << weapon.durability << "\n";
-}
-
-const int& minValue(const int& a, const int& b)
-{
-	if (a < b)
-	{
-		return a;
-	}
-	return b;
-}
-
-void applyBuff(EnemyStatus& target, const EnemyStatus& source)
-{
-	const int buffAmount = source.attack;
-	target.attack += buffAmount;
-	target.hp += buffAmount;
+    if (first->hp < second->hp)
+    {
+        return first;
+    }
+    return second;
 }
 
 int main()
 {
-	const Weapon sword{ 30, 100 };
-	Weapon axe{ 50, 80 };
+    int gold = 500;
+    int* goldptr = &gold;
 
-	EnemyStatus boss{ 100, 10 };
+    *goldptr -= 200;
 
-	printStatus(sword);
-	printStatus(axe);
+    std::cout << gold << "\n";
+    std::cout << goldptr << "\n";
+    std::cout << &goldptr << "\n";
+    std::cout << *goldptr << "\n";
 
-	const int smallest = minValue(3, 7);
-	std::cout << smallest << "\n";
+    int* aPtr, bPtr;
+    std::cout << sizeof(aPtr) << " " << sizeof(bPtr) << "\n";
+    std::cout << &aPtr << "\n";
+    std::cout << &bPtr << "\n";
 
-	applyBuff(boss, boss);
-	std::cout << boss.hp << " " << boss.attack << "\n";
+    Enemy enemy1{ 50, 10 };
+    Enemy enemy2{ 45, 7 };
 
-	return 0;
+    Enemy* weaker = selectWeakerEnemy(&enemy1, &enemy2);
+    int kAttackDamage = 10;
+    weaker->hp -= kAttackDamage;
+
+    std::cout << enemy1.hp << " " << enemy2.hp << "\n";
+
+    return 0;
 }
