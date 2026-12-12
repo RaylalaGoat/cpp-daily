@@ -1,51 +1,138 @@
 #include <iostream>
+#include <array>
+#include <cstddef>
 
 // =========================================================
-// Day11:ポインタ基本
+// Day11:nullptr
 //
-// 制作者:h		日付：12/02
+// 制作者:h		日付：12/03
 // =========================================================
 
-struct Enemy
-{
+// =========================================================
+// 1
+// =========================================================
+
+struct Enemy {
+    int id;
     int hp;
-    int attack;
+    int distance;
 };
 
-Enemy* selectWeakerEnemy(Enemy* first, Enemy* second)
+const std::size_t kEnemyCount = 3;
+
+const Enemy* findTargetInRange(const std::array<Enemy, kEnemyCount>& enemies, int range)
 {
-    if (first->hp < second->hp)
+    for (std::size_t i = 0; i < enemies.size(); ++i)
     {
-        return first;
+        const Enemy& enemy = enemies[i];
+
+        if (enemy.hp > 0 && enemy.distance <= range)
+        {
+            return &enemy;
+        }
     }
-    return second;
+
+    return nullptr;
+}
+
+// =========================================================
+// 2
+// =========================================================
+
+int getHp(const Enemy* enemy)
+{
+    if (enemy == nullptr)
+    {
+        return -1;
+    }
+    return enemy->hp;
+}
+
+// =========================================================
+// 3
+// =========================================================
+
+struct Turret
+{
+    const Enemy* target;
+};
+
+void updateTarget(Turret& turret, const std::array<Enemy, kEnemyCount>& enemies, int range)
+{
+    if (turret.target != nullptr && turret.target->hp > 0)
+    {
+        return;
+    }
+    turret.target = findTargetInRange(enemies, range);
+}
+
+void printTarget(const Turret& turret)
+{
+    if (turret.target == nullptr)
+    {
+        std::cout << "none\n";
+        return;
+    }
+    std::cout << turret.target->hp << "\n";
 }
 
 int main()
 {
-    int gold = 500;
-    int* goldptr = &gold;
+    // =========================================================
+    std::cout << "=1=\n";
+    // =========================================================
 
-    *goldptr -= 200;
+    std::array<Enemy, kEnemyCount> enemies = { {
+        {1, 10, 8},
+        {2, 20, 4},
+        {3, 30, 5},
+    } };
 
-    std::cout << gold << "\n";
-    std::cout << goldptr << "\n";
-    std::cout << &goldptr << "\n";
-    std::cout << *goldptr << "\n";
+    const int kAttackRange = 5;
 
-    int* aPtr, bPtr;
-    std::cout << sizeof(aPtr) << " " << sizeof(bPtr) << "\n";
-    std::cout << &aPtr << "\n";
-    std::cout << &bPtr << "\n";
+    const Enemy* target = findTargetInRange(enemies, kAttackRange);
 
-    Enemy enemy1{ 50, 10 };
-    Enemy enemy2{ 45, 7 };
+    if (target == nullptr)
+    {
+        std::cout << "none\n";
+    }
+    else
+    {
+        std::cout << target->id << "\n";
+    }
 
-    Enemy* weaker = selectWeakerEnemy(&enemy1, &enemy2);
-    int kAttackDamage = 10;
-    weaker->hp -= kAttackDamage;
+    // =========================================================
+    std::cout << "=2=\n";
+    // =========================================================
 
-    std::cout << enemy1.hp << " " << enemy2.hp << "\n";
+    const Enemy slime = { 1, 30, 4 };
+
+    const Enemy* target2 = &slime;
+    std::cout << getHp(target2) << std::endl;
+
+    const Enemy* noTarget = nullptr;
+    std::cout << getHp(noTarget) << std::endl;
+
+    // =========================================================
+    std::cout << "=3=\n";
+    // =========================================================
+
+    Turret turret = { nullptr };
+
+    updateTarget(turret, enemies, kAttackRange);
+    printTarget(turret);
+
+    updateTarget(turret, enemies, kAttackRange);
+    printTarget(turret);
+
+    enemies[1].hp = 0;
+    updateTarget(turret, enemies, kAttackRange);
+    printTarget(turret);
+
+    enemies[2].hp = 0;
+    updateTarget(turret, enemies, kAttackRange);
+    printTarget(turret);
+
 
     return 0;
 }
