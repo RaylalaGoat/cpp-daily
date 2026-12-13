@@ -3,136 +3,126 @@
 #include <cstddef>
 
 // =========================================================
-// Day11:nullptr
+// Day13:ポインタと配列
 //
-// 制作者:h		日付：12/03
+// 制作者:h		日付：12/13
 // =========================================================
 
 // =========================================================
 // 1
 // =========================================================
 
-struct Enemy {
-    int id;
-    int hp;
-    int distance;
-};
-
-const std::size_t kEnemyCount = 3;
-
-const Enemy* findTargetInRange(const std::array<Enemy, kEnemyCount>& enemies, int range)
+int FindMinHp(const int* hpList, std::size_t count)
 {
-    for (std::size_t i = 0; i < enemies.size(); ++i)
-    {
-        const Enemy& enemy = enemies[i];
-
-        if (enemy.hp > 0 && enemy.distance <= range)
-        {
-            return &enemy;
-        }
-    }
-
-    return nullptr;
+	int minHp = hpList[0];
+	for (std::size_t i = 1; i < count; i++)
+	{
+		if (hpList[i] < minHp)
+		{
+			minHp = hpList[i];
+		}
+	}
+	return minHp;
 }
 
 // =========================================================
 // 2
 // =========================================================
 
-int getHp(const Enemy* enemy)
+void PrintSize(const int values[8])
 {
-    if (enemy == nullptr)
-    {
-        return -1;
-    }
-    return enemy->hp;
+	std::cout << "関数内 配列バイト数       :" << sizeof(values) << "\n";
+	std::cout << "関数内 要素一個のバイト数 :" << sizeof(values[0]) << "\n";
+
+	std::cout << "関数内 要素数             :" << sizeof(values) / sizeof(values[0]) << "\n";
 }
 
 // =========================================================
 // 3
 // =========================================================
 
-struct Turret
+bool AddBullet(int* bulletX, std::size_t capacity, std::size_t& count, int x)
 {
-    const Enemy* target;
-};
-
-void updateTarget(Turret& turret, const std::array<Enemy, kEnemyCount>& enemies, int range)
-{
-    if (turret.target != nullptr && turret.target->hp > 0)
-    {
-        return;
-    }
-    turret.target = findTargetInRange(enemies, range);
-}
-
-void printTarget(const Turret& turret)
-{
-    if (turret.target == nullptr)
-    {
-        std::cout << "none\n";
-        return;
-    }
-    std::cout << turret.target->hp << "\n";
+	if (count >= capacity)
+	{
+		return false;
+	}
+	bulletX[count] = x;
+	count += 1;
+	return true; 
 }
 
 int main()
 {
-    // =========================================================
-    std::cout << "=1=\n";
-    // =========================================================
+	// =========================================================
+	std::cout << "=1=\n";
+	// =========================================================
 
-    std::array<Enemy, kEnemyCount> enemies = { {
-        {1, 10, 8},
-        {2, 20, 4},
-        {3, 30, 5},
-    } };
+	const std::size_t hpCount = 5;
+	const int enemyHp[hpCount] = { 50, 30, 80, 10, 60 };
+	const std::array<int, hpCount> enemies = { 50, 30, 80, 10, 60 };
 
-    const int kAttackRange = 5;
+	const int arrayMinHp = FindMinHp(enemyHp, hpCount);
+	std::cout << "配列       : " << arrayMinHp << "\n";
 
-    const Enemy* target = findTargetInRange(enemies, kAttackRange);
+	const int stdArrayMinHp = FindMinHp(enemies.data(), enemies.size());
+	std::cout << "std::array : " << stdArrayMinHp << "\n";
 
-    if (target == nullptr)
-    {
-        std::cout << "none\n";
-    }
-    else
-    {
-        std::cout << target->id << "\n";
-    }
+	// =========================================================
+	std::cout << "=2=\n";
+	// =========================================================
 
-    // =========================================================
-    std::cout << "=2=\n";
-    // =========================================================
+	const int scores[8] = { 1, 2, 3, 4, 5, 6, 7, 8 };
 
-    const Enemy slime = { 1, 30, 4 };
+	PrintSize(scores);
+	std::cout << "main 配列のバイト数       :" << sizeof(scores) << "\n";
+	std::cout << "main 要素数               :" << sizeof(scores) / sizeof(scores[0]) << "\n";
 
-    const Enemy* target2 = &slime;
-    std::cout << getHp(target2) << std::endl;
+	// =========================================================
+	std::cout << "=3=\n";
+	// =========================================================
 
-    const Enemy* noTarget = nullptr;
-    std::cout << getHp(noTarget) << std::endl;
+	const std::size_t maxBullets = 3;
+	int bulletX[maxBullets] = {};
+	std::size_t bulletCount = 0;
 
-    // =========================================================
-    std::cout << "=3=\n";
-    // =========================================================
+	if (AddBullet(bulletX, maxBullets, bulletCount, 100))
+	{
+		std::cout << "100追加 成功\n";
+	}
+	else
+	{
+		std::cout << "100追加 失敗\n";
+	}
+	if (AddBullet(bulletX, maxBullets, bulletCount, 200))
+	{
+		std::cout << "200追加 成功\n";
+	}
+	else
+	{
+		std::cout << "200追加 失敗\n";
+	}
+	if (AddBullet(bulletX, maxBullets, bulletCount, 300))
+	{
+		std::cout << "300追加 成功\n";
+	}
+	else
+	{
+		std::cout << "300追加 失敗\n";
+	}
+	if (AddBullet(bulletX, maxBullets, bulletCount, 400))
+	{
+		std::cout << "400追加 成功\n";
+	}
+	else
+	{
+		std::cout << "400追加 失敗\n";
+	}
 
-    Turret turret = { nullptr };
+	std::cout << "bulletX[0] : " << bulletX[0] << "\n";
+	std::cout << "bulletX[1] : " << bulletX[1] << "\n";
+	std::cout << "bulletX[2] : " << bulletX[2] << "\n";
+	std::cout << "弾の数     : " << bulletCount << "\n";
 
-    updateTarget(turret, enemies, kAttackRange);
-    printTarget(turret);
-
-    updateTarget(turret, enemies, kAttackRange);
-    printTarget(turret);
-
-    enemies[1].hp = 0;
-    updateTarget(turret, enemies, kAttackRange);
-    printTarget(turret);
-
-    enemies[2].hp = 0;
-    updateTarget(turret, enemies, kAttackRange);
-    printTarget(turret);
-
-
-    return 0;
+	return 0;
 }
