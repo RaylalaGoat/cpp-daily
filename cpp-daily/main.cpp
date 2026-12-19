@@ -1,86 +1,144 @@
 #include <iostream>
 
 // =========================================================
-// Day16:namespace
+// Day17:classとアクセス指定(カプセル化)
 //
-// 制作者:h		日付：12/16
+// 制作者:h		日付：12/18
 // =========================================================
 
 // =========================================================
 // 1
 // =========================================================
 
-namespace Game::Player
+constexpr int kMaxAmmo = 3;
+
+class Ammo
 {
-	constexpr int kMaxHp = 100;
-
-	int clampHp(int hp)
+public:
+	bool Fire()
 	{
-		if (hp < 0)
+		if (count_ <= 0)
 		{
-			return 0;
+			return false;
 		}
-		if (hp > kMaxHp)
-		{
-			return kMaxHp;
-		}
-		return hp;
+
+		--count_;
+		return true;
 	}
-}
 
-namespace Game::Enemy
-{
-	constexpr int kMaxHp = 50;
-
-	int clampHp(int hp)
+	void Reload()
 	{
-		if (hp < 0)
-		{
-			return 0;
-		}
-		if (hp > kMaxHp)
-		{
-			return kMaxHp;
-		}
-		return hp;
+		count_ = kMaxAmmo;
 	}
-}
+
+	int GetCount()
+	{
+		return count_;
+	}
+
+private:
+	int count_ = kMaxAmmo;
+};
 
 // =========================================================
 // 2
 // =========================================================
 
-namespace Ui
+constexpr int kDefaultMaxHp = 100;
+
+class Health
 {
-	constexpr int kScale = 2;
-}
+public:
+	void TakeDamage(int amount)
+	{
+		if (amount <= 0)
+		{
+			return;
+		}
+
+		hp_ -= amount;
+		
+		if (hp_ < 0)
+		{
+			hp_ = 0;
+		}
+	}
+	
+	int GetHp()
+	{
+		return hp_;
+	}
+
+	bool IsDead()
+	{
+		return hp_ == 0;
+	}
+
+private:
+	int hp_ = kDefaultMaxHp;
+	//int maxHp_ = kDefaultMaxHp;
+};
+
+//struct HealthData
+//{
+//	int hp = kDefaultMaxHp;
+//	int maxHp = kDefaultMaxHp;
+//};
 
 // =========================================================
 // 3
 // =========================================================
 
-constexpr int kFrameRate = 60;
+constexpr int kCooldownFrames = 3;
 
-namespace Game
+class Cooldown
 {
-	constexpr int kFrameRate = 30;
-
-	void printFrameRates()
+public:
+	bool Use()
 	{
-		std::cout << "Game   : " << kFrameRate << " fps\n";
-		std::cout << "Global : " << ::kFrameRate << " fps\n";
+		if (remainingFrames_ > 0)
+		{
+			return false;
+		}
+
+		remainingFrames_ = kCooldownFrames;
+
+		return true;
 	}
-}
 
-namespace Game
-{
-	constexpr int kMillisecondsPerSecond = 1000;
-
-	void printFrameTime()
+	void Update(int elapsedFrames)
 	{
-		std::cout << "FrameTime : " << kMillisecondsPerSecond / kFrameRate << " ms\n";
+		if (elapsedFrames < 0)
+		{
+			return;
+		}
+
+		remainingFrames_ -= elapsedFrames;
+
+		if (remainingFrames_ < 0)
+		{
+			remainingFrames_ = 0;
+		}
 	}
-}
+
+	bool IsReady()
+	{
+		if (remainingFrames_ == 0)
+		{
+			return true;
+		}
+
+		return false;
+	}
+
+	int GetRemainingFrames()
+	{
+		return remainingFrames_;
+	}
+
+private:
+	int remainingFrames_ = 0;
+};
 
 int main()
 {
@@ -88,30 +146,68 @@ int main()
 	std::cout << "=1=\n";
 	// =========================================================
 
-	std::cout << "Player: 150 -> " << Game::Player::clampHp(150) << "\n";
-	std::cout << "Player: -20 -> " << Game::Player::clampHp(-20) << "\n";
+	constexpr int kShotCount = 4;
 
-	std::cout << "Enemy :  80 -> " << Game::Enemy::clampHp(80) << "\n";
-	std::cout << "Enemy :  30 -> " << Game::Enemy::clampHp(30) << "\n";
+	Ammo ammo;
+
+	for (int i = 0; i < kShotCount; ++i)
+	{
+		if (ammo.Fire())
+		{
+			std::cout << "Bang 残り: " << ammo.GetCount() << "\n";
+		}
+		else
+		{
+			std::cout << "カチッ(弾切れ)\n";
+		}
+	}
+	ammo.Reload();
+	std::cout << "リロード 残り:" << ammo.GetCount() << "\n";
 
 	// =========================================================
 	std::cout << "=2=\n";
 	// =========================================================
-	{
-		int kScale = 1;
-	
-		using namespace Ui;
-		std::cout << kScale << "\n";
-	}
-	//using Ui::kScale;
-	//std::cout << kScale << "\n";
+
+	//HealthData data{ 50, 100 };
+	//Health player{ 50, 100 };
+
+	constexpr int kSwordDamage = 30;
+
+	Health enemy;
+
+	std::cout << "HP: " << enemy.GetHp() << ", dead " << enemy.IsDead() << "\n";
+	enemy.TakeDamage(kSwordDamage);
+	std::cout << "HP: " << enemy.GetHp() << ", dead " << enemy.IsDead() << "\n";
 
 	// =========================================================
 	std::cout << "=3=\n";
 	// =========================================================
+	  
+	constexpr int kFrameCount = 5;
+	constexpr int kOneFrame = 1;
+	constexpr int kInvalidFrames = -5;
+	constexpr int kLongTime = 100;
 
-	Game::printFrameRates();
-	Game::printFrameTime();
+	Cooldown fireball;
+
+	for (int frame = 0; frame < kFrameCount; ++frame)
+	{
+		if (fireball.Use())
+		{
+			std::cout << "フレーム" << frame << ": ファイアーボール発動!\n";
+		}
+		else
+		{
+			std::cout << "フレーム" << frame << ": クールダウン中 残り" << fireball.GetRemainingFrames() << ", 準備OK: " << fireball.IsReady() << "\n";
+		}
+		fireball.Update(kOneFrame);
+	}
+
+	fireball.Update(kInvalidFrames);
+	std::cout << "負の時間を渡した 残り" << fireball.GetRemainingFrames() << "\n";
+
+	fireball.Update(kLongTime);
+	std::cout << "長時間経過後 残り" << fireball.GetRemainingFrames() << ", 準備OK: " << fireball.IsReady() << "\n";
 
 	return 0;
 }
